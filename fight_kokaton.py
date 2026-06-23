@@ -110,6 +110,28 @@ class Beam:
             self.rct.move_ip(self.vx, self.vy)
             screen.blit(self.img, self.rct)    
 
+#scoreクラス定義
+class Score:
+    def __init__(self):
+        """
+        score初期設定
+        """
+        self.font = pg.font.SysFont("None", 30)
+        self.color = (0, 0, 255)
+        self.score = 0
+        self.img = self.font.render(f"Score: {self.score}", 0, self.color)
+        self.rct = self.img.get_rect()
+        self.rct.center = (100, HEIGHT - 50) 
+    def update(self, screen: pg.Surface):
+            """
+            現在のスコアを反映させた文字列Surfaceを生成し、画面に転送する
+            引数:screen Surface
+            """
+            self.img = self.font.render(f"Score: {self.score}", 0, self.color)
+            screen.blit(self.img, self.rct)
+
+
+
 
 class Bomb:
     """
@@ -153,7 +175,8 @@ def main():
     tmr = 0
     #爆弾リスト作成
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
-
+    #scoreインスタンス作成
+    bomb_score = Score()
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -180,9 +203,10 @@ def main():
             if beam is not None:
                 if beam.rct.colliderect(bomb.rct):
                     beam = None
-
+                    bomb_score.score += 1
                     bombs[index] = None 
                     bird.change_img(9,screen)
+                    
 
                     pg.display.update()
         bombs = [bomb for bomb in bombs if bomb is not None]  #bombsの中のNoneを削除
@@ -192,6 +216,8 @@ def main():
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
+        #スコアの更新と描画
+        bomb_score.update(screen) 
         if beam is not None:  #beamがNoneならupdateは呼び出さない
             beam.update(screen)
         for  bomb in bombs:   
