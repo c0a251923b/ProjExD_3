@@ -123,7 +123,6 @@ class Beam:
 
 #scoreクラス定義
 class Score:
-
     def __init__(self):
         """
         score初期設定
