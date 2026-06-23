@@ -163,6 +163,31 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
+#Explosionクラス定義
+class Explosion:
+    def __init__(self, obj: Bomb):
+        """
+        爆発エフェクトのSurfaceを生成し、対応するRectを返す
+        引数 obj：爆発した爆弾（Bombインスタンス）
+        """
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs = [
+        img,
+        pg.transform.flip(img, True, False),
+        pg.transform.flip(img, False, True),
+        pg.transform.flip(img, True, True)
+        ]
+        self.rct = img.get_rect()
+        self.rct.center = obj.rct.center
+        self.life = 20
+    def update(self, screen: pg.Surface):
+        """
+        爆発の表示時間を減らし，反転画像を交互に画面に転送する
+        引数:screen Surface
+        """
+        self.life -= 1
+        screen.blit(self.imgs[self.life // 5 % 4], self.rct)
+
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
@@ -179,6 +204,8 @@ def main():
     bomb_score = Score()
     #beamインスタンスを入れる用のリスト
     beams = []
+    #explosionインスタンス用リスト
+    explosions = []
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -206,14 +233,16 @@ def main():
             for index_b,beam in enumerate(beams): #爆弾とビームの衝突判定
                 if beam is not None and bomb is not None:
                     if beam.rct.colliderect(bomb.rct):
-                        bomb_score.score += 1
+                        explosions.append(Explosion(bomb))# 爆発
+                        bomb_score.score += 1 #スコア追加
                         bombs[index] = None #爆弾削除
                         beams[index_b] = None  # ビーム削除
                         bird.change_img(6,screen)
                         pg.display.update()
         bombs = [bomb for bomb in bombs if bomb is not None]  #bombsの中のNoneを削除
         beams = [beam for beam in beams if beam is not None and check_bound(beam.rct)[0]]  #beamsの中のNoneを削除
-        
+        explosions = [ex for ex in explosions if ex.life > 0]#lifeが0以上の物のみにする
+
                 
 
 
@@ -225,6 +254,8 @@ def main():
             beam.update(screen)
         for bomb in bombs:   
             bomb.update(screen)
+        for ex in explosions:
+            ex.update(screen)
         pg.display.update()
         tmr += 1
         clock.tick(50)
